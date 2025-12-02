@@ -1,0 +1,45 @@
+name: Sync Qase Results
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_project:
+        description: 'Source project code'
+        required: true
+        type: string
+      source_run:
+        description: 'Source run ID'
+        required: true
+        type: string
+      destination_project:
+        description: 'Destination project code'
+        required: true
+        type: string
+      destination_run:
+        description: 'Destination run ID'
+        required: true
+        type: string
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.10'
+      
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      
+      - name: Run sync
+        env:
+          QASE_TOKEN: ${{ secrets.QASE_TOKEN }}
+        run: |
+          python sync_results.py \
+            --source-project ${{ inputs.source_project }} \
+            --source-run ${{ inputs.source_run }} \
+            --destination-project ${{ inputs.destination_project }} \
+            --destination-run ${{ inputs.destination_run }}
